@@ -7,7 +7,6 @@
 一個適用於 Claude Code 與 Codex 的 skill：在專案裡維護幾份純 Markdown 紀錄，<br>
 讓下一個對話（或下一個 AI）知道你要什麼、做到哪裡、哪些事已經拍板。
 
-[![test](https://github.com/vesperadriangray-source/shared-work-state/actions/workflows/test.yml/badge.svg)](https://github.com/vesperadriangray-source/shared-work-state/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-D97757)
