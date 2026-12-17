@@ -1,0 +1,24 @@
+{
+  "name": "shared-work-state",
+  "owner": {
+    "name": "vesperadriangray-source",
+    "url": "https://github.com/vesperadriangray-source"
+  },
+  "description": "Shared, file-based work records that let multiple sessions and multiple AI agents (Claude Code, Codex) hand work off without losing intent, decisions, or progress.",
+  "plugins": [
+    {
+      "name": "shared-work-state",
+      "source": "./",
+      "displayName": "Shared Work State",
+      "description": "Keep INTENT / STATE / DECISIONS / LEADS records in your repo so any session or AI agent can pick up where the last one stopped.",
+      "version": "1.0.0",
+      "author": { "name": "vesperadriangray-source", "url": "https://github.com/vesperadriangray-source" },
+      "homepage": "https://github.com/vesperadriangray-source/shared-work-state#readme",
+      "repository": "https://github.com/vesperadriangray-source/shared-work-state",
+      "license": "MIT",
+      "category": "productivity",
+      "keywords": ["handoff", "memory", "multi-agent", "codex", "claude-code", "project-state", "decisions"],
+      "tags": ["handoff", "memory", "multi-agent"]
+    }
+  ]
+}
