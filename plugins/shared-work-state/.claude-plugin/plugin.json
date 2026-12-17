@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "shared-work-state",
+  "displayName": "Shared Work State",
+  "version": "1.1.0",
+  "description": "Create and maintain shared work records across sessions and AI agents: user intent, current state, confirmed decisions, and review leads, stored as plain Markdown in docs/work-state/. Optional, opt-in Python hooks remind the agent to keep records current. English edition.",
+  "author": { "name": "gloamquill", "url": "https://github.com/gloamquill" },
+  "homepage": "https://github.com/gloamquill/shared-work-state#readme",
+  "repository": "https://github.com/gloamquill/shared-work-state",
+  "license": "MIT",
+  "keywords": ["handoff", "memory", "multi-agent", "codex", "claude-code", "project-state", "decisions"]
+}

@@ -22,6 +22,7 @@
 
 - [为什么需要](#为什么需要)
 - [工作方式](#工作方式)
+- [语言版本](#语言版本)
 - [安装](#安装)
 - [使用](#使用)
 - [四份记录](#四份记录)
@@ -45,8 +46,8 @@ Shared Work State 的做法很简单：让每个 AI 读同一组笔记，并负�
 
 ```text
 your-project/
-├── AGENTS.md              # Codex 与 Claude Code 共用规则
-├── CLAUDE.md              # @AGENTS.md（保留已有内容）
+├── AGENTS.md              # 共用规则，Codex 会自动读取
+├── CLAUDE.md              # @AGENTS.md，让 Claude Code 读同一份规则
 └── docs/work-state/
     ├── INTENT.md          # ★ 目的、终态、硬约束、用户原话
     ├── DECISIONS.md       # 用户明确确认的决策
@@ -63,6 +64,15 @@ your-project/
 
 读取有固定顺序，上下文才不会膨胀。INTENT 每次必读；任务涉及已做的决定时才查 DECISIONS；STATE 和 LEADS 要有具体理由才打开。
 
+## 语言版本
+
+skill 有两个版本，规则完全相同，区别只在 AI 读到的指令和生成的记录用哪种语言。两个版本的 skill 名称都是 `shared-work-state`，所以只装其中一个。
+
+| 版本 | 插件名称 | skill 文件夹 |
+|---|---|---|
+| English | `shared-work-state` | [`plugins/shared-work-state/skills/shared-work-state`](plugins/shared-work-state/skills/shared-work-state) |
+| 简体中文 | `shared-work-state-zh` | [`plugins/shared-work-state-zh/skills/shared-work-state`](plugins/shared-work-state-zh/skills/shared-work-state) |
+
 ## 安装
 
 ### Claude Code 插件市场（推荐）
@@ -70,9 +80,11 @@ your-project/
 不用 clone，更新也是原地完成：
 
 ```text
-/plugin marketplace add vesperadriangray-source/shared-work-state
-/plugin install shared-work-state@shared-work-state
+/plugin marketplace add gloamquill/shared-work-state
+/plugin install shared-work-state-zh@shared-work-state
 ```
+
+想用英文版，就改装 `shared-work-state@shared-work-state`。
 
 要更新时：
 
@@ -80,30 +92,49 @@ your-project/
 /plugin marketplace update shared-work-state
 ```
 
-在终端里用 `claude plugin marketplace add …` 和 `claude plugin install …` 效果一样。装好后用 `/shared-work-state:shared-work-state` 调用。
+在终端里用 `claude plugin marketplace add …` 和 `claude plugin install …` 效果一样。
 
 ### Claude Code 手动安装
 
-把 skill 文件夹复制到个人 skills 目录：
+把其中一个版本的 skill 文件夹复制到个人 skills 目录：
 
 ```bash
-git clone https://github.com/vesperadriangray-source/shared-work-state.git
-cp -r shared-work-state/skills/shared-work-state ~/.claude/skills/
+git clone https://github.com/gloamquill/shared-work-state.git
+cp -r shared-work-state/plugins/shared-work-state-zh/skills/shared-work-state ~/.claude/skills/
 ```
 
 ```powershell
 # Windows (PowerShell)
-git clone https://github.com/vesperadriangray-source/shared-work-state.git
-Copy-Item -Recurse shared-work-state\skills\shared-work-state "$HOME\.claude\skills\"
+git clone https://github.com/gloamquill/shared-work-state.git
+Copy-Item -Recurse shared-work-state\plugins\shared-work-state-zh\skills\shared-work-state "$HOME\.claude\skills\"
 ```
 
-只想在某个项目里用，就改为复制到 `<项目>/.claude/skills/`。两种装法都用 `/shared-work-state` 调用。
+只想在某个项目里用，就改为复制到 `<项目>/.claude/skills/`。想用英文版，把路径里的 `plugins/shared-work-state-zh` 换成 `plugins/shared-work-state`。
 
 ### Codex
 
+Codex 会在 `~/.agents/skills/`（所有项目）和仓库里的 `.agents/skills/`（仅限该项目）查找 skill。把其中一个版本复制过去：
+
 ```bash
-cp -r shared-work-state/skills/shared-work-state ~/.codex/skills/
+git clone https://github.com/gloamquill/shared-work-state.git
+mkdir -p ~/.agents/skills
+cp -r shared-work-state/plugins/shared-work-state-zh/skills/shared-work-state ~/.agents/skills/
 ```
+
+```powershell
+# Windows (PowerShell)
+git clone https://github.com/gloamquill/shared-work-state.git
+New-Item -ItemType Directory -Force "$HOME\.agents\skills" | Out-Null
+Copy-Item -Recurse shared-work-state\plugins\shared-work-state-zh\skills\shared-work-state "$HOME\.agents\skills\"
+```
+
+也可以让 Codex 内置的安装器代劳：
+
+```text
+$skill-installer install https://github.com/gloamquill/shared-work-state/tree/main/plugins/shared-work-state-zh/skills/shared-work-state
+```
+
+Codex 会自动加载新的 skill，没出现的话重启一次。
 
 ### 环境要求
 
@@ -112,24 +143,37 @@ cp -r shared-work-state/skills/shared-work-state ~/.codex/skills/
 
 ## 使用
 
-在项目里开启：
+### 在项目里开启
 
-```text
-/shared-work-state
-```
+| 客户端 | 输入 |
+|---|---|
+| Claude Code（插件安装） | `/shared-work-state-zh:shared-work-state` |
+| Claude Code（手动安装） | `/shared-work-state` |
+| Codex | `$shared-work-state`（或从 `/skills` 选） |
+
+英文版的插件名称没有 `-zh`，所以在 Claude Code 里是 `/shared-work-state:shared-work-state`。
 
 第一次用时，AI 会按内置模板创建 `AGENTS.md`、`CLAUDE.md` 和 `docs/work-state/`。项目原本就有规则的话，会合并进去，不会覆盖。
 
+之后就不用再手动调用。Codex 会自己读 `AGENTS.md`，Claude Code 通过 `CLAUDE.md` 读到同一份规则，所以每次开新会话，两边都按同样的规则做事。
+
 还没开启时，如果项目很大、看起来要跨好几次会话，AI 可能会提议开启，然后等你回答。临时的问答不会触发。你拒绝过一次，同一个项目就不会再问。
 
-工作中可以这样说：
+### 常用指令模板
 
-| 你说 | AI 会 |
+在 Claude Code 和 Codex 里用法一样：
+
+| 目的 | 示例 |
 |---|---|
-| “更新现状” | 更新 `STATE.md` 并提交相关变更（不会自动 push）。 |
-| “复述一下进度” | 说明当前工作、已确认事项和下一步。 |
-| “这轮不记录” | 仅本轮跳过记录。 |
-| “检查 X” | 只检查指定范围，线索记入 `LEADS.md`，你决定前不会动手修改。 |
+| 开始一个项目 | `/shared-work-state`（或 `$shared-work-state`）`建立共享记录。目标是三月前把账务服务迁移到 Postgres。` |
+| 保存进度 | `更新现状` |
+| 新会话接续 | `我们做到哪了？先从共享记录复述一下再继续。` |
+| 交接给另一个 AI | `我要换到 Codex 了，确认 STATE 和 INTENT 都是最新的。` |
+| 记录决定 | `决定：保留 REST，不做 GraphQL。记下来。` |
+| 要求检查 | `检查 src/billing/ 里有没有危险的假设。记成线索，不要改。` |
+| 跳过一轮 | `这轮不记录。` |
+
+一个典型的交接流程：你在 Claude Code 里工作，说一句“更新现状”，关掉会话；在同一个仓库打开 Codex，问“我们做到哪了？”。Codex 会读 `AGENTS.md`，再读 INTENT 和 STATE，从同一个地方接着做。
 
 ## 四份记录
 
@@ -150,11 +194,45 @@ cp -r shared-work-state/skills/shared-work-state ~/.codex/skills/
 - `Stop`：AI 已标记 `updated`、`no_change`、`skipped` 或 `failed` 就放行；没标记的话要求补跑一次，不会更多。
 - `SessionStart` / `PostCompact` 提醒 AI 重读 INTENT。
 
-```bash
-python skills/shared-work-state/scripts/runtime.py hook --project "/abs/path/to/project" --client claude
+装了 skill 不会开启任何 Hook，要完成下面三步才会运行。脚本不改你的文档、不调用模型、不执行 Git、不联网，出错时直接放行。完整协议在 [`references/hooks.md`](plugins/shared-work-state-zh/skills/shared-work-state/references/hooks.md)。
+
+1. 在项目根目录创建 `.shared-work-state/config.json`，内容为 `{"enabled": true}`。
+2. 把 `/.shared-work-state/runtime/` 加进项目的 `.gitignore`。
+3. 按下面的示例在客户端注册 Hook。路径都用绝对路径，`SKILL_DIR` 换成 skill 的安装位置，`PROJECT_ROOT` 换成项目根目录。
+
+### Claude Code
+
+写在项目的 `.claude/settings.json`（或 `~/.claude/settings.json`）：
+
+```json
+{
+  "hooks": {
+    "SessionStart":     [{ "hooks": [{ "type": "command", "command": "python \"SKILL_DIR/scripts/runtime.py\" hook --project \"PROJECT_ROOT\" --client claude", "timeout": 3 }] }],
+    "PostCompact":      [{ "hooks": [{ "type": "command", "command": "python \"SKILL_DIR/scripts/runtime.py\" hook --project \"PROJECT_ROOT\" --client claude", "timeout": 3 }] }],
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "python \"SKILL_DIR/scripts/runtime.py\" hook --project \"PROJECT_ROOT\" --client claude", "timeout": 3 }] }],
+    "Stop":             [{ "hooks": [{ "type": "command", "command": "python \"SKILL_DIR/scripts/runtime.py\" hook --project \"PROJECT_ROOT\" --client claude", "timeout": 3 }] }],
+    "StopFailure":      [{ "hooks": [{ "type": "command", "command": "python \"SKILL_DIR/scripts/runtime.py\" hook --project \"PROJECT_ROOT\" --client claude", "timeout": 3 }] }]
+  }
+}
 ```
 
-装了 skill 不会开启任何 Hook。要先在项目里放一个内容为 `{"enabled": true}` 的 `.shared-work-state/config.json`，再自己到客户端注册，Hook 才会运行。脚本不改你的文档、不调用模型、不执行 Git、不联网，出错时直接放行。完整协议在 [`references/hooks.md`](skills/shared-work-state/references/hooks.md)。
+### Codex
+
+写在项目的 `.codex/hooks.json`（或 `~/.codex/hooks.json`）。Codex 要你先用 `/hooks` 审核并信任之后，才会执行。
+
+```json
+{
+  "hooks": {
+    "SessionStart":     [{ "hooks": [{ "type": "command", "command": "python \"SKILL_DIR/scripts/runtime.py\" hook --project \"PROJECT_ROOT\" --client codex", "timeout": 3 }] }],
+    "PostCompact":      [{ "hooks": [{ "type": "command", "command": "python \"SKILL_DIR/scripts/runtime.py\" hook --project \"PROJECT_ROOT\" --client codex", "timeout": 3 }] }],
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "python \"SKILL_DIR/scripts/runtime.py\" hook --project \"PROJECT_ROOT\" --client codex", "timeout": 3 }] }],
+    "Stop":             [{ "hooks": [{ "type": "command", "command": "python \"SKILL_DIR/scripts/runtime.py\" hook --project \"PROJECT_ROOT\" --client codex", "timeout": 3 }] }],
+    "Interrupt":        [{ "hooks": [{ "type": "command", "command": "python \"SKILL_DIR/scripts/runtime.py\" hook --project \"PROJECT_ROOT\" --client codex", "timeout": 3 }] }]
+  }
+}
+```
+
+接好之后，两边都要实际试一次：提醒有出现、正常的一轮不会补跑、漏了维护只补跑一次。
 
 ## 设计原则
 
@@ -168,22 +246,27 @@ python skills/shared-work-state/scripts/runtime.py hook --project "/abs/path/to/
 
 ```text
 .
-├── .claude-plugin/          # marketplace.json + plugin.json
-└── skills/shared-work-state/
-    ├── SKILL.md             # skill 本体
-    ├── assets/templates/    # AGENTS / INTENT / STATE / DECISIONS / LEADS
-    ├── references/          # 首次创建说明 + Hook 协议
-    ├── scripts/runtime.py   # 可选 Hook 脚本（仅标准库）
-    └── tests/               # 使用模拟事件的单元测试
+├── .claude-plugin/marketplace.json     # 列出两个版本
+└── plugins/
+    ├── shared-work-state/              # 英文版
+    │   ├── .claude-plugin/plugin.json
+    │   └── skills/shared-work-state/
+    │       ├── SKILL.md
+    │       ├── assets/templates/       # AGENTS / INTENT / STATE / DECISIONS / LEADS
+    │       ├── references/             # 首次创建说明 + Hook 协议
+    │       ├── scripts/runtime.py      # 可选 Hook 脚本（仅标准库）
+    │       └── tests/                  # 使用模拟事件的单元测试
+    └── shared-work-state-zh/           # 简体中文版，结构相同
 ```
 
-运行测试：
+在 skill 文件夹里运行测试：
 
 ```bash
-python -B -m unittest discover -s skills/shared-work-state/tests -v
+cd plugins/shared-work-state-zh/skills/shared-work-state
+python -B -m unittest discover -s tests -v
 ```
 
-欢迎提交 Issue 和 Pull Request。
+修改规则时，两个版本要一起改，保持同步。欢迎提交 Issue 和 Pull Request。
 
 ## 许可证
 

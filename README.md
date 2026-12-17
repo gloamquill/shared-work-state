@@ -11,7 +11,7 @@ so the next session (or the next AI) knows what you want, what's done, and what'
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-D97757)
 ![Codex](https://img.shields.io/badge/Codex-skill-111111)
-[![Stars](https://img.shields.io/github/stars/vesperadriangray-source/shared-work-state?style=flat)](https://github.com/vesperadriangray-source/shared-work-state/stargazers)
+[![Stars](https://img.shields.io/github/stars/gloamquill/shared-work-state?style=flat)](https://github.com/gloamquill/shared-work-state/stargazers)
 
 **English** · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md)
 
@@ -23,6 +23,7 @@ so the next session (or the next AI) knows what you want, what's done, and what'
 
 - [Why](#why)
 - [How it works](#how-it-works)
+- [Editions](#editions)
 - [Install](#install)
 - [Usage](#usage)
 - [The four records](#the-four-records)
@@ -35,10 +36,10 @@ so the next session (or the next AI) knows what you want, what's done, and what'
 
 A long project rarely fits in one context window. Switch sessions, compact the conversation, or hand the work from Claude Code to Codex and back, and the next agent tends to:
 
-- re-asks questions you already answered,
-- redoes work that is already finished,
-- quietly reopens decisions you already made, or
-- drifts away from what you actually asked for.
+- re-ask questions you already answered,
+- redo work that is already finished,
+- quietly reopen decisions you already made, or
+- drift away from what you actually asked for.
 
 Shared Work State gives every agent the same small set of notes to read and keep current: four Markdown files and a shared `AGENTS.md`. Whichever agent is doing the work owns them. There's no server, database or sync tool; the files sit in your repo and Git tracks every change.
 
@@ -46,8 +47,8 @@ Shared Work State gives every agent the same small set of notes to read and keep
 
 ```text
 your-project/
-├── AGENTS.md              # shared rules for Codex and Claude Code
-├── CLAUDE.md              # @AGENTS.md (keeps your existing content)
+├── AGENTS.md              # shared rules; Codex reads it natively
+├── CLAUDE.md              # @AGENTS.md, so Claude Code reads the same rules
 └── docs/work-state/
     ├── INTENT.md          # ★ goal, end state, hard constraints, user's own words
     ├── DECISIONS.md       # decisions the user explicitly confirmed
@@ -64,6 +65,15 @@ If the answer is no, it just replies. It doesn't open any files or announce that
 
 Reading follows a fixed order so context stays small. INTENT is always read. DECISIONS is checked when the task touches one. STATE and LEADS are opened only when there's a concrete reason.
 
+## Editions
+
+The skill comes in two editions with identical rules. Pick the language you want the agent's instructions and the generated records to be in. Install only one of them, since both use the skill name `shared-work-state`.
+
+| Edition | Plugin name | Skill folder |
+|---|---|---|
+| English | `shared-work-state` | [`plugins/shared-work-state/skills/shared-work-state`](plugins/shared-work-state/skills/shared-work-state) |
+| 简体中文 | `shared-work-state-zh` | [`plugins/shared-work-state-zh/skills/shared-work-state`](plugins/shared-work-state-zh/skills/shared-work-state) |
+
 ## Install
 
 ### Claude Code plugin marketplace (recommended)
@@ -71,9 +81,11 @@ Reading follows a fixed order so context stays small. INTENT is always read. DEC
 Nothing to clone, and updates happen in place:
 
 ```text
-/plugin marketplace add vesperadriangray-source/shared-work-state
+/plugin marketplace add gloamquill/shared-work-state
 /plugin install shared-work-state@shared-work-state
 ```
+
+For the Chinese edition, install `shared-work-state-zh@shared-work-state` instead.
 
 To update:
 
@@ -81,30 +93,49 @@ To update:
 /plugin marketplace update shared-work-state
 ```
 
-From a shell, `claude plugin marketplace add …` and `claude plugin install …` do the same thing. After installing, call the skill as `/shared-work-state:shared-work-state`.
+From a shell, `claude plugin marketplace add …` and `claude plugin install …` do the same thing.
 
 ### Claude Code, manual install
 
-Copy the skill folder into your personal skills directory:
+Copy one edition's skill folder into your personal skills directory:
 
 ```bash
-git clone https://github.com/vesperadriangray-source/shared-work-state.git
-cp -r shared-work-state/skills/shared-work-state ~/.claude/skills/
+git clone https://github.com/gloamquill/shared-work-state.git
+cp -r shared-work-state/plugins/shared-work-state/skills/shared-work-state ~/.claude/skills/
 ```
 
 ```powershell
 # Windows (PowerShell)
-git clone https://github.com/vesperadriangray-source/shared-work-state.git
-Copy-Item -Recurse shared-work-state\skills\shared-work-state "$HOME\.claude\skills\"
+git clone https://github.com/gloamquill/shared-work-state.git
+Copy-Item -Recurse shared-work-state\plugins\shared-work-state\skills\shared-work-state "$HOME\.claude\skills\"
 ```
 
-To use it in one project only, copy it to `<project>/.claude/skills/` instead. Either way it shows up as `/shared-work-state`.
+To use it in one project only, copy it to `<project>/.claude/skills/` instead. For the Chinese edition, replace `plugins/shared-work-state` with `plugins/shared-work-state-zh` in the path.
 
 ### Codex
 
+Codex looks for skills in `~/.agents/skills/` (all projects) and in `.agents/skills/` inside a repository (that project only). Copy one edition there:
+
 ```bash
-cp -r shared-work-state/skills/shared-work-state ~/.codex/skills/
+git clone https://github.com/gloamquill/shared-work-state.git
+mkdir -p ~/.agents/skills
+cp -r shared-work-state/plugins/shared-work-state/skills/shared-work-state ~/.agents/skills/
 ```
+
+```powershell
+# Windows (PowerShell)
+git clone https://github.com/gloamquill/shared-work-state.git
+New-Item -ItemType Directory -Force "$HOME\.agents\skills" | Out-Null
+Copy-Item -Recurse shared-work-state\plugins\shared-work-state\skills\shared-work-state "$HOME\.agents\skills\"
+```
+
+You can also ask Codex's built-in installer to fetch it:
+
+```text
+$skill-installer install https://github.com/gloamquill/shared-work-state/tree/main/plugins/shared-work-state/skills/shared-work-state
+```
+
+Codex picks up new skills automatically. Restart it if the skill doesn't show up.
 
 ### Requirements
 
@@ -113,27 +144,35 @@ cp -r shared-work-state/skills/shared-work-state ~/.codex/skills/
 
 ## Usage
 
-Turn it on in a project:
+### Turn it on in a project
 
-```text
-/shared-work-state
-```
+| Client | What to type |
+|---|---|
+| Claude Code (plugin) | `/shared-work-state:shared-work-state` |
+| Claude Code (manual install) | `/shared-work-state` |
+| Codex | `$shared-work-state` (or pick it from `/skills`) |
 
 The first time, the agent creates `AGENTS.md`, `CLAUDE.md` and `docs/work-state/` from the bundled templates. If the project already has rules, it merges into them instead of overwriting.
 
-Without that, the agent may suggest turning it on for a large project that will span several sessions, then wait for your answer. One-off questions never trigger it. Say no once and it won't ask again in that project.
+After that you don't need to invoke it again. Codex reads `AGENTS.md` on its own, and Claude Code reads it through `CLAUDE.md`, so both agents follow the same rules in every new session.
 
-Things you can say while working:
+Without an explicit start, the agent may suggest turning it on for a large project that will span several sessions, then wait for your answer. One-off questions never trigger it. Say no once and it won't ask again in that project.
 
-| You say | The agent does |
+### Prompts you can use
+
+These work the same in Claude Code and Codex:
+
+| Goal | Example prompt |
 |---|---|
-| "update state" | Updates `STATE.md` and commits the related changes (never pushes). |
-| "where are we?" | Summarizes current work, confirmed decisions, and the next step. |
-| "don't record this turn" | Skips record keeping for this turn only. |
-| "check X" | Reviews only the scope you named, logs findings to `LEADS.md`, and fixes nothing until you decide. |
+| Start a project | `/shared-work-state` (or `$shared-work-state`) `Set up shared records. The goal is to migrate the billing service to Postgres by March.` |
+| Save progress | `update state` |
+| Resume in a new session | `Where are we? Recap from the shared records before continuing.` |
+| Hand off to another AI | `I'm switching to Codex. Make sure STATE and INTENT are current.` |
+| Record a decision | `Decision: we keep REST and drop the GraphQL idea. Record it.` |
+| Ask for a review | `Check src/billing/ for risky assumptions. Log leads, don't fix anything.` |
+| Skip one turn | `Don't record this turn.` |
 
-> [!NOTE]
-> The skill's instructions and templates are in Simplified Chinese. Agents follow them whatever language you chat in.
+A typical hand-off: you work in Claude Code, say `update state`, close the session, open Codex in the same repo and ask `Where are we?`. Codex reads `AGENTS.md`, then INTENT and STATE, and continues from the same point.
 
 ## The four records
 
@@ -154,11 +193,45 @@ Without hooks, record keeping depends on the agent's judgment each turn. For a s
 - `Stop` lets the turn end once the agent has marked it `updated`, `no_change`, `skipped` or `failed`. If not, it asks for one continuation and no more.
 - `SessionStart` / `PostCompact` remind the agent to re-read INTENT.
 
-```bash
-python skills/shared-work-state/scripts/runtime.py hook --project "/abs/path/to/project" --client claude
+Installing the skill turns nothing on. Hooks run only after you complete all three steps below. The runtime doesn't edit your documents, call a model, run Git or use the network, and if it fails it lets the turn through. The full protocol is in [`references/hooks.md`](plugins/shared-work-state/skills/shared-work-state/references/hooks.md).
+
+1. In the project root, create `.shared-work-state/config.json` containing `{"enabled": true}`.
+2. Add `/.shared-work-state/runtime/` to the project's `.gitignore`.
+3. Register the hook in your client, as shown below. Use absolute paths, and replace `SKILL_DIR` with where the skill is installed and `PROJECT_ROOT` with the project.
+
+### Claude Code
+
+In `.claude/settings.json` of the project (or `~/.claude/settings.json`):
+
+```json
+{
+  "hooks": {
+    "SessionStart":     [{ "hooks": [{ "type": "command", "command": "python \"SKILL_DIR/scripts/runtime.py\" hook --project \"PROJECT_ROOT\" --client claude", "timeout": 3 }] }],
+    "PostCompact":      [{ "hooks": [{ "type": "command", "command": "python \"SKILL_DIR/scripts/runtime.py\" hook --project \"PROJECT_ROOT\" --client claude", "timeout": 3 }] }],
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "python \"SKILL_DIR/scripts/runtime.py\" hook --project \"PROJECT_ROOT\" --client claude", "timeout": 3 }] }],
+    "Stop":             [{ "hooks": [{ "type": "command", "command": "python \"SKILL_DIR/scripts/runtime.py\" hook --project \"PROJECT_ROOT\" --client claude", "timeout": 3 }] }],
+    "StopFailure":      [{ "hooks": [{ "type": "command", "command": "python \"SKILL_DIR/scripts/runtime.py\" hook --project \"PROJECT_ROOT\" --client claude", "timeout": 3 }] }]
+  }
+}
 ```
 
-Installing the skill turns nothing on. Hooks run only after you add `.shared-work-state/config.json` containing `{"enabled": true}` to the project and register them in your client yourself. The runtime doesn't edit your documents, call a model, run Git or use the network, and if it fails it lets the turn through. The full protocol is in [`references/hooks.md`](skills/shared-work-state/references/hooks.md).
+### Codex
+
+In `.codex/hooks.json` of the project (or `~/.codex/hooks.json`). Codex runs hooks only after you review and trust them with `/hooks`.
+
+```json
+{
+  "hooks": {
+    "SessionStart":     [{ "hooks": [{ "type": "command", "command": "python \"SKILL_DIR/scripts/runtime.py\" hook --project \"PROJECT_ROOT\" --client codex", "timeout": 3 }] }],
+    "PostCompact":      [{ "hooks": [{ "type": "command", "command": "python \"SKILL_DIR/scripts/runtime.py\" hook --project \"PROJECT_ROOT\" --client codex", "timeout": 3 }] }],
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "python \"SKILL_DIR/scripts/runtime.py\" hook --project \"PROJECT_ROOT\" --client codex", "timeout": 3 }] }],
+    "Stop":             [{ "hooks": [{ "type": "command", "command": "python \"SKILL_DIR/scripts/runtime.py\" hook --project \"PROJECT_ROOT\" --client codex", "timeout": 3 }] }],
+    "Interrupt":        [{ "hooks": [{ "type": "command", "command": "python \"SKILL_DIR/scripts/runtime.py\" hook --project \"PROJECT_ROOT\" --client codex", "timeout": 3 }] }]
+  }
+}
+```
+
+After wiring them up, test both clients for real: the reminder appears, a normal turn ends without a continuation, and a missed upkeep triggers exactly one.
 
 ## Design principles
 
@@ -172,22 +245,27 @@ Installing the skill turns nothing on. Hooks run only after you add `.shared-wor
 
 ```text
 .
-├── .claude-plugin/          # marketplace.json + plugin.json
-└── skills/shared-work-state/
-    ├── SKILL.md             # the skill
-    ├── assets/templates/    # AGENTS / INTENT / STATE / DECISIONS / LEADS
-    ├── references/          # first-run setup + hook protocol
-    ├── scripts/runtime.py   # optional hook runtime (stdlib only)
-    └── tests/               # unit tests with simulated hook events
+├── .claude-plugin/marketplace.json     # lists both editions
+└── plugins/
+    ├── shared-work-state/              # English edition
+    │   ├── .claude-plugin/plugin.json
+    │   └── skills/shared-work-state/
+    │       ├── SKILL.md
+    │       ├── assets/templates/       # AGENTS / INTENT / STATE / DECISIONS / LEADS
+    │       ├── references/             # first-run setup + hook protocol
+    │       ├── scripts/runtime.py      # optional hook runtime (stdlib only)
+    │       └── tests/                  # unit tests with simulated hook events
+    └── shared-work-state-zh/           # Simplified Chinese edition, same layout
 ```
 
-Run the tests:
+Run the tests from a skill folder:
 
 ```bash
-python -B -m unittest discover -s skills/shared-work-state/tests -v
+cd plugins/shared-work-state/skills/shared-work-state
+python -B -m unittest discover -s tests -v
 ```
 
-Issues and pull requests welcome.
+When you change the rules, update both editions so they stay in step. Issues and pull requests welcome.
 
 ## License
 

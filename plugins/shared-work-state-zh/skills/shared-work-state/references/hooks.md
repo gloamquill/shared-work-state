@@ -70,8 +70,10 @@ python runtime.py status --project "项目根目录" --client codex --session "�
 
 ## 校验与限制
 
+在技能目录中运行：
+
 ```text
-python -B -m unittest discover -s skills/shared-work-state/tests -v
+python -B -m unittest discover -s tests -v
 ```
 
 测试用临时目录和模拟事件验证：标记放行、旧标记拒绝、补跑上限、续跑关联、会话隔离、并发 Stop、故障和中断。测试不注册 Hooks，不使用真实对话。
