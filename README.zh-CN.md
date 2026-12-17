@@ -33,14 +33,14 @@
 
 ## 为什么需要
 
-长期项目往往跨越多个上下文窗口。换会话、压缩上下文，或在 Claude Code 与 Codex 之间切换时，新的 AI 常常会：
+项目一做久，一个上下文窗口就装不下了。换个会话、压缩一次上下文，或者在 Claude Code 和 Codex 之间来回切换，接手的 AI 很容易：
 
 - 重问你已经回答过的问题；
 - 重做已经完成的工作；
 - 悄悄推翻你已经做过的决定；
 - 偏离你真正的要求。
 
-**Shared Work State** 用一套极小、不绑定特定 AI 的约定解决这个问题：四份 Markdown 记录加一份共用的 `AGENTS.md`，由当前负责工作的 AI 维护。不需要服务器、数据库或同步工具，一切都在你的仓库里，由 Git 做版本管理。
+Shared Work State 的做法很简单：让每个 AI 读同一组笔记，并负责把它保持最新。笔记是四份 Markdown 记录加一份共用的 `AGENTS.md`，谁在干活就由谁维护。不用服务器、数据库或同步工具，文件就放在你的仓库里，每次改动 Git 都记得下来。
 
 ## 工作方式
 
@@ -56,35 +56,34 @@ your-project/
     └── sources/           # 参考资料
 ```
 
-每轮结束前，当前 AI 只问自己一个问题：
+每次回复前，当前的 AI 先问自己一句：
 
 > *如果不记下来，下次接手会不会误解目标、重复工作、违背决定，或丢失重要成果与证据？*
 
-**不会** → 直接回答，不为此读文件，也不播报“无需更新”。
-**会** → 只读取并更新相关文件，一次集中处理。
+答案是不会，就直接回复，不去翻文件，也不专门说“没有要更新”。答案是会，就只读受影响的文件，一次改完。
 
-读取优先级让上下文保持精简：**INTENT** 必读 → **DECISIONS** 相关时查 → **STATE / LEADS** 有明确理由才读。
+读取有固定顺序，上下文才不会膨胀。INTENT 每次必读；任务涉及已做的决定时才查 DECISIONS；STATE 和 LEADS 要有具体理由才打开。
 
 ## 安装
 
-### Claude Code — 插件市场（推荐）
+### Claude Code 插件市场（推荐）
 
-无需 clone，可原地更新：
+不用 clone，更新也是原地完成：
 
 ```text
 /plugin marketplace add vesperadriangray-source/shared-work-state
 /plugin install shared-work-state@shared-work-state
 ```
 
-之后更新：
+要更新时：
 
 ```text
 /plugin marketplace update shared-work-state
 ```
 
-也可以在终端用 `claude plugin marketplace add …` / `claude plugin install …`。安装后通过 `/shared-work-state:shared-work-state` 调用。
+在终端里用 `claude plugin marketplace add …` 和 `claude plugin install …` 效果一样。装好后用 `/shared-work-state:shared-work-state` 调用。
 
-### Claude Code — 手动安装
+### Claude Code 手动安装
 
 把 skill 文件夹复制到个人 skills 目录：
 
@@ -99,7 +98,7 @@ git clone https://github.com/vesperadriangray-source/shared-work-state.git
 Copy-Item -Recurse shared-work-state\skills\shared-work-state "$HOME\.claude\skills\"
 ```
 
-只想用于单个项目，就复制到 `<项目>/.claude/skills/`。之后通过 `/shared-work-state` 调用。
+只想在某个项目里用，就改为复制到 `<项目>/.claude/skills/`。两种装法都用 `/shared-work-state` 调用。
 
 ### Codex
 
@@ -109,22 +108,22 @@ cp -r shared-work-state/skills/shared-work-state ~/.codex/skills/
 
 ### 环境要求
 
-- skill 本身是纯 Markdown，无需安装任何东西。
-- **可选**的 Hook 脚本需要 Python 3.10+（仅标准库）。
+- skill 本身就是 Markdown，不用再装别的。
+- Hook 脚本是可选的，需要 Python 3.10 以上，只用标准库。
 
 ## 使用
 
-在项目中显式启用：
+在项目里开启：
 
 ```text
 /shared-work-state
 ```
 
-首次使用时，AI 会按内置模板创建 `AGENTS.md`、`CLAUDE.md` 和 `docs/work-state/`；已有项目规则会合并，不会覆盖。
+第一次用时，AI 会按内置模板创建 `AGENTS.md`、`CLAUDE.md` 和 `docs/work-state/`。项目原本就有规则的话，会合并进去，不会覆盖。
 
-尚未启用时，如果项目规模较大、预计跨多次会话，AI 可能会**询问**是否启用，并等待你的答复。临时问答不会触发；你拒绝后，同一项目不再询问。
+还没开启时，如果项目很大、看起来要跨好几次会话，AI 可能会提议开启，然后等你回答。临时的问答不会触发。你拒绝过一次，同一个项目就不会再问。
 
-常用说法：
+工作中可以这样说：
 
 | 你说 | AI 会 |
 |---|---|
@@ -142,29 +141,29 @@ cp -r shared-work-state/skills/shared-work-state ~/.codex/skills/
 | **STATE.md** | 已完成（附来源）、进行中、下一步、未验证假设 | 覆盖为*当前*状态；“已验证”须附证据或可复现方法。 |
 | **LEADS.md** | 用户要求检查产生的线索 | 类型（issue / question / suggestion）、是否阻塞、位置、为什么要紧、如何核实；用户裁定前保持“未查”。 |
 
-**决策保护**：已确认的决策视为约束。只有当时依据被查证为假、违反 INTENT，或存在此前未向用户展示的不可逆后果时，AI 才能请求重开，而且只提一次。
+已确认的决策就是约束。AI 只有在三种情况下能请求重开：当时的依据被证实是错的、和 INTENT 冲突，或者有用户当时没看到的不可逆代价。即便如此，也只提一次。
 
 ## 可选 Hooks
 
-没有 Hooks 时，skill 依靠 AI 每轮自行判断。如果想多一层保障，`scripts/runtime.py` 为 Claude Code 和 Codex 实现了一套**需主动启用**的 Hook 协议：
+没有 Hooks 时，要不要记录全看 AI 每轮自己判断。想多一层保险的话，`scripts/runtime.py` 提供一套要手动开启的 Hook 协议，Claude Code 和 Codex 都能用：
 
 - `UserPromptSubmit` 建立本轮并注入提醒和可直接执行的 `mark` 命令。
-- `Stop`：AI 已标记 `updated`、`no_change`、`skipped` 或 `failed` 即放行；否则**最多**要求补跑一次。
+- `Stop`：AI 已标记 `updated`、`no_change`、`skipped` 或 `failed` 就放行；没标记的话要求补跑一次，不会更多。
 - `SessionStart` / `PostCompact` 提醒 AI 重读 INTENT。
 
 ```bash
 python skills/shared-work-state/scripts/runtime.py hook --project "/abs/path/to/project" --client claude
 ```
 
-安装 skill 不会启用任何 Hook。只有项目内存在 `.shared-work-state/config.json` 且为 `{"enabled": true}`，并由你自行在客户端注册后才会运行。脚本不修改文档、不调用模型、不执行 Git、不联网，故障时放行。完整协议见 [`references/hooks.md`](skills/shared-work-state/references/hooks.md)。
+装了 skill 不会开启任何 Hook。要先在项目里放一个内容为 `{"enabled": true}` 的 `.shared-work-state/config.json`，再自己到客户端注册，Hook 才会运行。脚本不改你的文档、不调用模型、不执行 Git、不联网，出错时直接放行。完整协议在 [`references/hooks.md`](skills/shared-work-state/references/hooks.md)。
 
 ## 设计原则
 
-- **不绑定特定 AI**。Claude Code 与 Codex 地位对等，由你决定谁主导。
-- **共享成果，不共享推理**。记录只存意图、成果与证据，不存思考过程。
-- **默认安静**。不播报“无需更新”、不额外读文件、不另开维护子智能体。
-- **决定权在用户**。AI 不替你确认、不扩大范围、不记录密码或令牌。
-- **纯文件 + Git**。Git 记录实际变更，STATE 记录 AI 的自述，两者可以对照。
+- Claude Code 和 Codex 地位相同，谁主导由你决定。
+- 记录只放意图、成果和证据，推理过程不放。
+- 维护时不出声：不说“没有要更新”，不多读文件，也不为维护另开子智能体。
+- 决定由你做。AI 不替你确认、不扩大范围，也不记密码或令牌。
+- Git 记录实际改了什么，STATE 记录 AI 说它做了什么，两边可以互相核对。
 
 ## 开发
 
